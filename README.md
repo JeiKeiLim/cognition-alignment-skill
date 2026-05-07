@@ -4,6 +4,10 @@ An interactive decision report skill for Claude Code that bridges the cognition 
 
 The agent produces a structured JSON report with decision points, the user reviews it in an interactive HTML interface, selects options, adds feedback, and exports their choices back to the agent.
 
+![Report overview — intro panel, context, and Mermaid diagram](assets/screenshot-top.png)
+
+![Decision card — background, implication, options with pros/cons, custom answer](assets/screenshot-decision.png)
+
 ## Install
 
 ```bash
@@ -35,6 +39,18 @@ The skill triggers automatically when the agent recognizes ambiguity that needs 
 4. You copy the result (Markdown or JSON) and paste it back
 5. The agent proceeds with your chosen direction
 
+## Features
+
+- **Structured narrative** — background, implications, and trade-offs per decision
+- **Selectable options** — radio-button cards with pros, cons, and effort badges
+- **Custom answer** — write your own approach if none of the options fit
+- **Mermaid diagrams** — optional architecture/flow diagrams at top level or per decision
+- **Before/after diffs** — show concrete code/config changes for each option
+- **Severity levels** — critical, important, consider
+- **Export** — Copy as Markdown, Copy as JSON, or Download JSON
+- **Full-context export** — exported JSON includes the full report so it works in a new session
+- **Self-contained HTML** — no external dependencies, system fonts, works offline (except diagrams)
+
 ## Repository structure
 
 ```
@@ -47,17 +63,6 @@ cognition-alignment-skill/
 └── examples/
     └── example-report.json           # Sample decision report
 ```
-
-## Schema
-
-The decision report JSON follows the schema at `schema/decision-report.schema.json`. Key fields:
-
-- `title` — report title
-- `summary` — what was analyzed and why
-- `context[]` — background sections (`{ heading, body }`)
-- `decisions[]` — decision points with selectable options
-  - Each option has `label`, `description`, `pros[]`, `cons[]`, `effort`
-- `recommended` — marks the agent's suggested option per decision
 
 ## License
 
