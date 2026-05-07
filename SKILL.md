@@ -97,10 +97,11 @@ Read the schema at `${SKILL_DIR}/schema/decision-report.schema.json` and the exa
 
 1. Read the template from `${SKILL_DIR}/assets/decision-reviewer.html`
 2. Replace the placeholder `__DECISION_REPORT_JSON__` with your JSON string
-3. Write the result to a file:
-   - Local: `/tmp/decision-review.html`, then `open /tmp/decision-review.html`
-   - Remote SSH: write to current directory (e.g. `decision-review.html`), then tell the user to serve it (`python3 -m http.server 8080`)
-4. Tell the user to open it
+3. Write the result to `/tmp/decision-review/index.html` (create the directory first if needed)
+4. Try to open it locally with `open /tmp/decision-review/index.html`
+   - If that fails (e.g. remote SSH or no display), serve it instead:
+     `cd /tmp/decision-review && python3 -m http.server 8080`
+     Then tell the user to open `http://localhost:8080`
 
 ## Step 3: Tell the user
 
