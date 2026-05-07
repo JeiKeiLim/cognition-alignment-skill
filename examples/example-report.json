@@ -1,0 +1,212 @@
+{
+  "version": "1.0",
+  "title": "API Design for User Service",
+  "summary": "We need to decide on the API design approach for the new User Service. Three key decisions are on the table: the API style, authentication strategy, and response data format. Each choice affects development speed, compatibility, and maintainability differently.",
+  "intro": {
+    "whatIsThis": "This report lays out the key architectural decisions for the User Service API. Each section gives you the background, explains what happens if we pick wrong, and presents options with trade-offs. Pick one option per section, add notes if you want, and export your choices back to the agent.",
+    "flowSteps": [
+      "① Background",
+      "② If we get this wrong",
+      "③ Options with trade-offs",
+      "④ Pick one"
+    ],
+    "terms": [
+      { "term": "REST", "body": "Standard HTTP API pattern using URLs as resources and verbs (GET, POST, etc.) as actions." },
+      { "term": "GraphQL", "body": "Query language where the client describes the exact data shape it wants." },
+      { "term": "gRPC", "body": "High-performance RPC framework using Protocol Buffers for serialization." },
+      { "term": "JWT", "body": "JSON Web Token — a stateless token containing signed claims." },
+      { "term": "JSON:API", "body": "A specification for consistent JSON response formatting in APIs." }
+    ]
+  },
+  "context": [
+    {
+      "heading": "Current State",
+      "body": "The User Service is a new microservice that will manage user profiles, authentication, and authorization. It will be consumed by 3 frontend apps (web, iOS, Android) and 2 backend services."
+    },
+    {
+      "heading": "Constraints",
+      "body": "The mobile team requires offline support. The web team wants real-time updates. Backend services need high-throughput batch operations. We have 6 weeks before the first integration deadline."
+    }
+  ],
+  "diagram": "graph LR\n  subgraph Frontend\n    Web[Web App]\n    iOS[iOS App]\n    Android[Android App]\n  end\n  subgraph Backend\n    US[User Service]\n    OS[Order Service]\n    NS[Notification Service]\n  end\n  Web --> US\n  iOS --> US\n  Android --> US\n  OS --> US\n  NS --> US\n  style US fill:#d97757,color:#fff,stroke:none\n  style Web fill:#eff4ff,stroke:#2563eb\n  style iOS fill:#eff4ff,stroke:#2563eb\n  style Android fill:#eff4ff,stroke:#2563eb\n  style OS fill:#f5ebe6,stroke:#d97757\n  style NS fill:#f5ebe6,stroke:#d97757",
+  "decisions": [
+    {
+      "id": "api-style",
+      "question": "Which API style should we use?",
+      "oneLineSummary": "REST vs GraphQL vs gRPC — tooling vs flexibility vs performance",
+      "severity": "critical",
+      "background": "The API style determines how all clients talk to the User Service. This is the foundational choice — everything else (auth, format, versioning) builds on top of it. The three frontend apps have different needs: web wants flexibility, iOS/Android want offline-friendly patterns, and the backend services care about throughput.",
+      "implication": "If we pick wrong, we'll end up building a compatibility layer (like a REST-to-gRPC proxy) or maintaining two API styles. That's 2-4 weeks of extra work and ongoing maintenance for two code paths.",
+      "recommended": "rest",
+      "options": [
+        {
+          "id": "rest",
+          "label": "REST",
+          "description": "Standard RESTful API with JSON over HTTP. Well-understood, great tooling, easy to cache. The safe default for most teams.",
+          "pros": [
+            "Universal tooling support (Postman, OpenAPI, code generation)",
+            "Simple to understand and debug — curl any endpoint",
+            "Native HTTP caching with ETags and Cache-Control"
+          ],
+          "cons": [
+            "Multiple round-trips for related data (user + profile + settings)",
+            "Over-fetching or under-fetching is common without careful design",
+            "No built-in real-time support (would need SSE or WebSocket separately)"
+          ],
+          "effort": "low"
+        },
+        {
+          "id": "graphql",
+          "label": "GraphQL",
+          "description": "Query language that lets clients request exactly the data they need. Single endpoint, flexible queries.",
+          "pros": [
+            "Clients fetch exactly what they need — no over/under-fetching",
+            "Single request for nested data (user + posts + followers)",
+            "Built-in schema documentation and type safety"
+          ],
+          "cons": [
+            "Steeper learning curve — the team has no production GraphQL experience",
+            "Caching is more complex (no HTTP cache out of the box)",
+            "N+1 query risk without careful resolver design"
+          ],
+          "effort": "medium"
+        },
+        {
+          "id": "grpc",
+          "label": "gRPC",
+          "description": "High-performance RPC framework using Protocol Buffers. Best for backend-to-backend communication. Requires a proxy layer for browser access.",
+          "pros": [
+            "Fastest serialization with Protocol Buffers (3-10x faster than JSON)",
+            "Built-in bidirectional streaming support",
+            "Strong typing with automatic code generation for all languages"
+          ],
+          "cons": [
+            "Poor browser support — needs gRPC-Web proxy or Envoy sidecar",
+            "Binary format is hard to debug manually (can't just curl it)",
+            "Overkill for simple CRUD operations on user profiles"
+          ],
+          "effort": "high"
+        }
+      ]
+    },
+    {
+      "id": "auth-strategy",
+      "question": "What authentication strategy should we implement?",
+      "oneLineSummary": "JWT vs sessions vs OAuth — stateless vs proven vs standard",
+      "severity": "important",
+      "background": "Authentication affects how every request is validated. It needs to work across all three client types (browser, iOS, Android) and be consistent with how our other services handle auth. Security here is non-negotiable — a mistake means leaked user data.",
+      "implication": "If we pick a strategy that doesn't fit the client mix, we'll end up maintaining two auth flows (e.g., JWT for mobile + sessions for web) or bolting on OAuth later. Either way, it's a security surface area increase.",
+      "diagram": "sequenceDiagram\n  participant C as Client\n  participant G as API Gateway\n  participant A as Auth Service\n  participant S as User Service\n  C->>G: Request + Token\n  G->>A: Verify token\n  A-->>G: Valid / Invalid\n  G->>S: Forward request\n  S-->>G: Response\n  G-->>C: HTTP Response",
+      "options": [
+        {
+          "id": "jwt",
+          "label": "JWT Tokens",
+          "description": "Stateless JSON Web Tokens. The token contains user claims and is verified by signature. No server-side session storage needed.",
+          "pros": [
+            "Stateless — no session store, easy to scale horizontally",
+            "Works naturally with microservices (each service verifies independently)",
+            "Mobile-friendly — native SDKs support JWT out of the box"
+          ],
+          "cons": [
+            "Token revocation is complex (need a blacklist or short expiry + refresh)",
+            "Token size can grow large with many claims",
+            "Security depends entirely on key management — leaked signing key = game over"
+          ],
+          "effort": "medium"
+        },
+        {
+          "id": "session",
+          "label": "Session-based Auth",
+          "description": "Classic server-side sessions with cookie-based session IDs. The server stores session state. Well-proven and well-understood.",
+          "pros": [
+            "Easy to revoke sessions instantly — just delete from the store",
+            "Small cookie size (just a session ID)",
+            "Well-understood security model, fewer footguns"
+          ],
+          "cons": [
+            "Requires a shared session store (Redis) for microservices",
+            "CSRF protection is mandatory for cookie-based auth",
+            "Less natural for mobile apps — need to manage cookies manually"
+          ],
+          "effort": "low"
+        },
+        {
+          "id": "oauth",
+          "label": "OAuth 2.0 + PKCE",
+          "description": "Delegate authentication to an identity provider (Auth0, Cognito, or self-hosted). Industry standard for SSO and multi-app scenarios.",
+          "pros": [
+            "Supports SSO and social login out of the box",
+            "Industry standard — auditors and security teams know it",
+            "Separates auth concerns completely from the User Service"
+          ],
+          "cons": [
+            "Adds a hard dependency on an identity provider",
+            "More complex initial setup (flows, callbacks, token rotation)",
+            "Token lifecycle management across services is tricky"
+          ],
+          "effort": "high"
+        }
+      ]
+    },
+    {
+      "id": "data-format",
+      "question": "What should the response data format be?",
+      "oneLineSummary": "Plain JSON vs JSON:API spec — flexibility vs consistency",
+      "severity": "consider",
+      "background": "The response format determines how consistent the API feels to consumers. It affects error handling, pagination, and how easily new developers can predict what a response looks like.",
+      "implication": "Low stakes compared to the other two decisions. If we start with plain JSON and regret it, we can adopt a convention later. The reverse is harder but not catastrophic.",
+      "recommended": "json-api",
+      "options": [
+        {
+          "id": "plain-json",
+          "label": "Plain JSON",
+          "description": "Simple JSON objects with no envelope structure. Maximum flexibility, minimum ceremony.",
+          "pros": [
+            "Simplest to implement and ship",
+            "No convention overhead — return what makes sense per endpoint",
+            "Easy to iterate on during early development"
+          ],
+          "cons": [
+            "No consistent error format — each endpoint handles it differently",
+            "Harder to version as the API grows",
+            "Clients may depend on undocumented structure and break"
+          ],
+          "effort": "low",
+          "changes": [
+            {
+              "file": "GET /api/users/123",
+              "before": "{\n  \"id\": 123,\n  \"name\": \"Jane\",\n  \"email\": \"jane@example.com\"\n}",
+              "after": "{\n  \"id\": 123,\n  \"name\": \"Jane\",\n  \"email\": \"jane@example.com\",\n  \"role\": \"admin\"\n}",
+              "why": "No envelope — new fields just appear, clients must handle unknown keys"
+            }
+          ]
+        },
+        {
+          "id": "json-api",
+          "label": "JSON:API Spec",
+          "description": "Follows the JSON:API specification for consistent resource formatting, pagination, error objects, and relationships. More structure upfront.",
+          "pros": [
+            "Consistent structure across all endpoints — predictable for consumers",
+            "Built-in pagination, filtering, and sparse fieldsets conventions",
+            "Clear error format with status codes and detail messages"
+          ],
+          "cons": [
+            "More boilerplate in every response (type, id, attributes wrapper)",
+            "Learning curve for the spec (team hasn't used it before)",
+            "Can feel verbose for simple single-resource endpoints"
+          ],
+          "effort": "medium",
+          "changes": [
+            {
+              "file": "GET /api/users/123",
+              "before": "{\n  \"id\": 123,\n  \"name\": \"Jane\",\n  \"email\": \"jane@example.com\"\n}",
+              "after": "{\n  \"data\": {\n    \"type\": \"users\",\n    \"id\": \"123\",\n    \"attributes\": {\n      \"name\": \"Jane\",\n      \"email\": \"jane@example.com\"\n    }\n  }\n}",
+              "why": "Envelope wrapper with type/id/attributes — consistent across all resources"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The backend team has experience with REST and JWT. If we choose GraphQL or gRPC, we should budget 1-2 weeks for team ramp-up before the first sprint."
+}

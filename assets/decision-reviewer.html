@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Review</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --border: #e8e5de;
+  --text: #141413;
+  --text-secondary: #6b6560;
+  --text-tertiary: #9a9490;
+  --accent: #d97757;
+  --accent-light: #f5ebe6;
+  --green: #2d8a56;
+  --green-bg: #e8f5ee;
+  --red: #c0392b;
+  --red-bg: #fdecea;
+  --amber: #d4850a;
+  --amber-bg: #fef5e7;
+  --blue: #2563eb;
+  --blue-bg: #eff4ff;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'SF Mono', 'Menlo', 'Consolas', 'Monaco', monospace;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 24px 20px 100px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+}
+
+.header .subtitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Intro panel */
+.intro-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.intro-panel .what-is-this {
+  font-size: 0.92rem;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.flow-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.flow-step {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.flow-arrow {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.terms-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.terms-toggle:hover { background: var(--accent-light); color: var(--accent); }
+.terms-toggle .arrow { transition: transform 0.2s; font-size: 0.65rem; }
+.terms-toggle.open .arrow { transform: rotate(180deg); }
+
+.terms-list {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.terms-list.visible { display: block; }
+
+.term-item {
+  display: flex;
+  gap: 8px;
+  font-size: 0.82rem;
+  padding: 3px 0;
+}
+
+.term-item .term-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.term-item .term-body { color: var(--text-secondary); }
+
+/* Summary card */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.summary-card p {
+  font-size: 0.92rem;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.summary-card p:last-child { margin-bottom: 0; }
+
+.context-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-top: 10px;
+}
+
+.context-toggle:hover { background: var(--accent-light); color: var(--accent); }
+.context-toggle .arrow { transition: transform 0.2s; font-size: 0.65rem; }
+.context-toggle.open .arrow { transform: rotate(180deg); }
+
+.context-sections {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.context-sections.visible { display: block; }
+
+.context-block { margin-bottom: 14px; }
+.context-block:last-child { margin-bottom: 0; }
+.context-block h3 { font-size: 0.84rem; font-weight: 600; margin-bottom: 3px; }
+.context-block p { font-size: 0.88rem; color: var(--text-secondary); }
+
+/* Diagram container */
+.diagram-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.diagram-container .diagram-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+}
+
+.diagram-container pre {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 6px;
+  display: none;
+}
+
+.diagram-container pre.mermaid-fallback { display: block; }
+.diagram-container.mermaid-rendered pre.mermaid-fallback { display: none; }
+
+/* Decision cards */
+.decision-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.decision-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.decision-top h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.severity-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.severity-critical { background: var(--red-bg); color: var(--red); }
+.severity-important { background: var(--amber-bg); color: var(--amber); }
+.severity-consider { background: var(--blue-bg); color: var(--blue); }
+
+.one-line-summary {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+/* Narrative sections */
+.narrative {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.narrative-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.narrative p {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+/* Options */
+.options-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  margin-bottom: 10px;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.option-card {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.option-card:hover { border-color: var(--accent); background: var(--accent-light); }
+.option-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.option-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.radio-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.option-card.selected .radio-dot { border-color: var(--accent); }
+.option-card.selected .radio-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-recommended { background: var(--accent); color: white; }
+.badge-effort-low { background: var(--green-bg); color: var(--green); }
+.badge-effort-medium { background: var(--amber-bg); color: var(--amber); }
+.badge-effort-high { background: var(--red-bg); color: var(--red); }
+
+.option-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  padding-left: 24px;
+}
+
+.pros-cons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+.pros-cons ul { list-style: none; font-size: 0.82rem; padding: 0; }
+.pros-cons li { padding: 2px 0; }
+.pros li::before { content: '+ '; color: var(--green); font-weight: 600; }
+.cons li::before { content: '- '; color: var(--red); font-weight: 600; }
+
+/* Changes / diff */
+.changes {
+  margin-top: 10px;
+  padding-left: 24px;
+}
+
+.change-block {
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+
+.change-block:last-child { margin-bottom: 0; }
+
+.change-file {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.change-before, .change-after {
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.change-before {
+  background: var(--red-bg);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.change-after {
+  background: var(--green-bg);
+  color: var(--text);
+}
+
+.change-why {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 4px 12px 6px;
+  font-style: italic;
+}
+
+/* Custom answer */
+.custom-answer {
+  margin-top: 10px;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.custom-answer:hover { border-color: var(--accent); background: var(--accent-light); }
+.custom-answer.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  border-style: solid;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.custom-answer .option-label { margin-bottom: 8px; }
+
+.custom-answer textarea {
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 0.15s;
+  display: none;
+}
+
+.custom-answer.selected textarea {
+  display: block;
+}
+
+.custom-answer textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+/* Feedback per decision */
+.decision-feedback {
+  margin-top: 14px;
+}
+
+.decision-feedback label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.decision-feedback textarea {
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 0.15s;
+}
+
+.decision-feedback textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+/* Overall feedback */
+.overall-feedback {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.overall-feedback label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.overall-feedback textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 0.15s;
+}
+
+.overall-feedback textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+/* Notes */
+.notes {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow);
+}
+
+.notes strong { color: var(--text); }
+
+/* Sticky toolbar */
+.toolbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+  z-index: 100;
+}
+
+.toolbar button {
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #c5694a; }
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border) !important;
+}
+.btn-secondary:hover { background: #f0ede6; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.2s;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 16px 12px 100px; }
+  .pros-cons { grid-template-columns: 1fr; }
+  .flow-steps { gap: 3px; }
+  .flow-step { font-size: 0.72rem; padding: 2px 6px; }
+  .toolbar { gap: 6px; }
+  .toolbar button { padding: 8px 12px; font-size: 0.78rem; }
+}
+
+/* Empty state */
+.validation-msg {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.validation-msg code {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--red);
+  background: var(--red-bg);
+  padding: 12px 16px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<div class="toolbar">
+  <button class="btn-primary" onclick="copyAsMarkdown()">Copy as Markdown</button>
+  <button class="btn-primary" onclick="copyAsJSON()">Copy as JSON</button>
+  <button class="btn-secondary" onclick="downloadJSON()">Download JSON</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Mermaid CDN — graceful fallback if offline -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+// Try to init mermaid, silently ignore if unavailable
+if (typeof mermaid !== 'undefined') {
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+}
+</script>
+
+<script>
+const REPORT_DATA = __DECISION_REPORT_JSON__;
+
+const selections = {};   // decisionId -> optionId or '__custom__'
+const customTexts = {};   // decisionId -> custom answer text
+const feedbacks = {};     // decisionId -> feedback text
+let overallFeedback = '';
+
+function init() {
+  try {
+    if (!REPORT_DATA || !REPORT_DATA.decisions || !REPORT_DATA.decisions.length) {
+      document.getElementById('app').innerHTML =
+        '<div class="validation-msg">No decision report data found.<br>Ensure the JSON contains at least one decision.</div>';
+      return;
+    }
+    REPORT_DATA.decisions.forEach(d => {
+      selections[d.id] = null;
+      customTexts[d.id] = '';
+      feedbacks[d.id] = '';
+    });
+    render();
+  } catch (e) {
+    document.getElementById('app').innerHTML =
+      '<div class="validation-msg">Failed to parse report data.<code>' + escapeHtml(e.message) + '</code></div>';
+  }
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderRichText(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  let html = div.innerHTML;
+  html = html.replace(/&lt;b&gt;/g, '<b>').replace(/&lt;\/b&gt;/g, '</b>');
+  return html;
+}
+
+function render() {
+  const data = REPORT_DATA;
+  let html = '';
+
+  // Header
+  html += '<div class="header">';
+  html += '<div class="subtitle">Decision Review</div>';
+  html += '<h1>' + escapeHtml(data.title) + '</h1>';
+  html += '</div>';
+
+  // Intro panel
+  const intro = data.intro;
+  const hasIntro = intro && (intro.whatIsThis || (intro.flowSteps && intro.flowSteps.length) || (intro.terms && intro.terms.length));
+  if (hasIntro) {
+    html += '<div class="intro-panel">';
+    if (intro.whatIsThis) {
+      html += '<p class="what-is-this">' + escapeHtml(intro.whatIsThis) + '</p>';
+    }
+    if (intro.flowSteps && intro.flowSteps.length) {
+      html += '<div class="flow-steps">';
+      intro.flowSteps.forEach((step, i) => {
+        html += '<span class="flow-step">' + escapeHtml(step) + '</span>';
+        if (i < intro.flowSteps.length - 1) html += '<span class="flow-arrow">&#8594;</span>';
+      });
+      html += '</div>';
+    }
+    if (intro.terms && intro.terms.length) {
+      html += '<button class="terms-toggle" onclick="toggleTerms(this)">';
+      html += '<span class="arrow">&#9660;</span> Terms';
+      html += '</button>';
+      html += '<div class="terms-list">';
+      intro.terms.forEach(t => {
+        html += '<div class="term-item">';
+        html += '<span class="term-name">' + escapeHtml(t.term) + '</span>';
+        html += '<span class="term-body">' + escapeHtml(t.body) + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  // Summary
+  html += '<div class="summary-card">';
+  html += '<p>' + escapeHtml(data.summary) + '</p>';
+  if (data.context && data.context.length > 0) {
+    html += '<button class="context-toggle" onclick="toggleContext(this)">';
+    html += '<span class="arrow">&#9660;</span> Show background context';
+    html += '</button>';
+    html += '<div class="context-sections">';
+    data.context.forEach(c => {
+      html += '<div class="context-block">';
+      html += '<h3>' + escapeHtml(c.heading) + '</h3>';
+      html += '<p>' + escapeHtml(c.body) + '</p>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // Top-level diagram
+  if (data.diagram) {
+    html += '<div class="diagram-container">';
+    html += '<div class="diagram-label">Overview</div>';
+    html += '<div class="mermaid-src">' + escapeHtml(data.diagram) + '</div>';
+    html += '<pre class="mermaid-fallback">' + escapeHtml(data.diagram) + '</pre>';
+    html += '</div>';
+  }
+
+  // Notes
+  if (data.notes) {
+    html += '<div class="notes"><strong>Note:</strong> ' + escapeHtml(data.notes) + '</div>';
+  }
+
+  // Decision cards
+  data.decisions.forEach((d, i) => {
+    html += '<div class="decision-card">';
+
+    html += '<div class="decision-top">';
+    html += '<h2>' + (i + 1) + '. ' + escapeHtml(d.question) + '</h2>';
+    if (d.severity) {
+      html += '<span class="severity-badge severity-' + d.severity + '">' + d.severity + '</span>';
+    }
+    html += '</div>';
+
+    if (d.oneLineSummary) {
+      html += '<p class="one-line-summary">' + escapeHtml(d.oneLineSummary) + '</p>';
+    }
+
+    if (d.background) {
+      html += '<div class="narrative">';
+      html += '<div class="narrative-label">Background</div>';
+      html += '<p>' + escapeHtml(d.background) + '</p>';
+      html += '</div>';
+    }
+
+    if (d.implication) {
+      html += '<div class="narrative">';
+      html += '<div class="narrative-label">If we get this wrong</div>';
+      html += '<p>' + escapeHtml(d.implication) + '</p>';
+      html += '</div>';
+    }
+
+    // Per-decision diagram
+    if (d.diagram) {
+      html += '<div class="diagram-container">';
+      html += '<div class="diagram-label">Diagram</div>';
+      html += '<div class="mermaid-src">' + escapeHtml(d.diagram) + '</div>';
+      html += '<pre class="mermaid-fallback">' + escapeHtml(d.diagram) + '</pre>';
+      html += '</div>';
+    }
+
+    // Options
+    html += '<div class="options-label">Options</div>';
+    html += '<div class="options">';
+    d.options.forEach(opt => {
+      const sel = selections[d.id] === opt.id ? ' selected' : '';
+      html += '<div class="option-card' + sel + '" onclick="selectOption(\'' + d.id + '\',\'' + opt.id + '\')">';
+      html += '<div class="option-top">';
+      html += '<span class="option-label"><span class="radio-dot"></span>' + escapeHtml(opt.label) + '</span>';
+      html += '<span class="badges">';
+      if (d.recommended === opt.id) html += '<span class="badge badge-recommended">Recommended</span>';
+      if (opt.effort) html += '<span class="badge badge-effort-' + opt.effort + '">' + opt.effort + ' effort</span>';
+      html += '</span>';
+      html += '</div>';
+
+      if (opt.description) html += '<p class="option-desc">' + escapeHtml(opt.description) + '</p>';
+
+      if ((opt.pros && opt.pros.length) || (opt.cons && opt.cons.length)) {
+        html += '<div class="pros-cons">';
+        html += '<ul>';
+        if (opt.pros) opt.pros.forEach(p => html += '<li>' + escapeHtml(p) + '</li>');
+        html += '</ul><ul>';
+        if (opt.cons) opt.cons.forEach(c => html += '<li>' + escapeHtml(c) + '</li>');
+        html += '</ul></div>';
+      }
+
+      if (opt.changes && opt.changes.length) {
+        html += '<div class="changes">';
+        opt.changes.forEach(ch => {
+          html += '<div class="change-block">';
+          html += '<div class="change-file">' + escapeHtml(ch.file) + '</div>';
+          html += '<div class="change-before">' + renderRichText(ch.before) + '</div>';
+          html += '<div class="change-after">' + renderRichText(ch.after) + '</div>';
+          if (ch.why) html += '<div class="change-why">' + escapeHtml(ch.why) + '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+    });
+
+    // Custom answer option
+    const customSel = selections[d.id] === '__custom__' ? ' selected' : '';
+    html += '<div class="custom-answer' + customSel + '" onclick="selectOption(\'' + d.id + '\',\'__custom__\')">';
+    html += '<span class="option-label"><span class="radio-dot"></span>Custom answer</span>';
+    html += '<textarea placeholder="Write your own approach..." onclick="event.stopPropagation()" oninput="customTexts[\'' + d.id + '\']=this.value">' + escapeHtml(customTexts[d.id] || '') + '</textarea>';
+    html += '</div>';
+
+    html += '</div>'; // options
+
+    // Per-decision feedback
+    html += '<div class="decision-feedback">';
+    html += '<label>Notes on "' + escapeHtml(d.question) + '"</label>';
+    html += '<textarea placeholder="Your thoughts..." oninput="feedbacks[\'' + d.id + '\']=this.value">' + escapeHtml(feedbacks[d.id] || '') + '</textarea>';
+    html += '</div>';
+
+    html += '</div>'; // decision-card
+  });
+
+  // Overall feedback
+  html += '<div class="overall-feedback">';
+  html += '<label>Overall Feedback</label>';
+  html += '<textarea placeholder="Any additional thoughts, context, or direction..." oninput="overallFeedback=this.value"></textarea>';
+  html += '</div>';
+
+  document.getElementById('app').innerHTML = html;
+
+  // Render mermaid diagrams
+  renderMermaidDiagrams();
+}
+
+async function renderMermaidDiagrams() {
+  if (typeof mermaid === 'undefined') {
+    // No mermaid library — show all fallbacks as preformatted text
+    document.querySelectorAll('.mermaid-src').forEach(el => el.style.display = 'none');
+    return;
+  }
+  const containers = document.querySelectorAll('.diagram-container');
+  for (const container of containers) {
+    const srcEl = container.querySelector('.mermaid-src');
+    const fallbackEl = container.querySelector('pre.mermaid-fallback');
+    if (!srcEl) continue;
+    const mermaidCode = srcEl.textContent;
+    const id = 'mermaid-' + Math.random().toString(36).substr(2, 9);
+    try {
+      const { svg } = await mermaid.render(id, mermaidCode);
+      srcEl.innerHTML = svg;
+      container.classList.add('mermaid-rendered');
+    } catch (e) {
+      // Mermaid failed — hide the src div, show the fallback pre
+      srcEl.style.display = 'none';
+    }
+  }
+}
+
+function toggleTerms(btn) {
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('visible');
+}
+
+function toggleContext(btn) {
+  btn.classList.toggle('open');
+  const sections = btn.nextElementSibling;
+  sections.classList.toggle('visible');
+  btn.innerHTML = btn.classList.contains('open')
+    ? '<span class="arrow">&#9660;</span> Hide background context'
+    : '<span class="arrow">&#9660;</span> Show background context';
+}
+
+function selectOption(decisionId, optionId) {
+  selections[decisionId] = optionId;
+  render();
+  // Restore all form values after re-render
+  restoreFormValues();
+}
+
+function restoreFormValues() {
+  document.querySelectorAll('.decision-feedback textarea').forEach(ta => {
+    const match = ta.getAttribute('oninput').match(/'([^']+)'/);
+    if (match) ta.value = feedbacks[match[1]] || '';
+  });
+  document.querySelectorAll('.custom-answer textarea').forEach(ta => {
+    const match = ta.getAttribute('oninput').match(/'([^']+)'/);
+    if (match) ta.value = customTexts[match[1]] || '';
+  });
+  const oft = document.querySelector('.overall-feedback textarea');
+  if (oft) oft.value = overallFeedback;
+  // Restore toggle states
+  document.querySelectorAll('.context-toggle.open + .context-sections').forEach(s => s.classList.add('visible'));
+  document.querySelectorAll('.terms-toggle.open + .terms-list').forEach(s => s.classList.add('visible'));
+}
+
+function getSelectionSummary(decision) {
+  const selId = selections[decision.id];
+  if (selId === '__custom__') {
+    return { selectedOptionId: '__custom__', selectedLabel: 'Custom', feedback: feedbacks[decision.id] || '' };
+  }
+  const selOpt = decision.options.find(o => o.id === selId);
+  return {
+    selectedOptionId: selId || null,
+    selectedLabel: selOpt ? selOpt.label : null,
+    feedback: feedbacks[decision.id] || ''
+  };
+}
+
+function getExportData() {
+  const data = REPORT_DATA;
+  return {
+    report: {
+      title: data.title,
+      summary: data.summary,
+      intro: data.intro || null,
+      context: data.context || null,
+      diagram: data.diagram || null,
+      notes: data.notes || null
+    },
+    exportedAt: new Date().toISOString(),
+    selections: data.decisions.map(d => {
+      const sel = getSelectionSummary(d);
+      return {
+        decisionId: d.id,
+        question: d.question,
+        oneLineSummary: d.oneLineSummary || null,
+        severity: d.severity || null,
+        selectedOptionId: sel.selectedOptionId,
+        selectedLabel: sel.selectedLabel,
+        customAnswer: selections[d.id] === '__custom__' ? (customTexts[d.id] || '') : null,
+        feedback: sel.feedback
+      };
+    }),
+    overallFeedback: overallFeedback || ''
+  };
+}
+
+function copyAsMarkdown() {
+  const data = REPORT_DATA;
+  const exp = getExportData();
+  let md = '# Decision Review: ' + data.title + '\n';
+  md += '_Exported ' + exp.exportedAt + '_\n\n';
+
+  // Report context
+  md += '## Summary\n' + data.summary + '\n\n';
+
+  if (data.context && data.context.length) {
+    md += '## Context\n';
+    data.context.forEach(c => {
+      md += '### ' + c.heading + '\n' + c.body + '\n\n';
+    });
+  }
+
+  if (data.diagram) {
+    md += '## Diagram\n```mermaid\n' + data.diagram + '\n```\n\n';
+  }
+
+  if (data.notes) {
+    md += '## Notes\n' + data.notes + '\n\n';
+  }
+
+  // Decisions
+  md += '## Decisions\n\n';
+  data.decisions.forEach((d, i) => {
+    const sel = getSelectionSummary(d);
+    md += '### ' + (i + 1) + '. ' + d.question + '\n';
+    if (d.oneLineSummary) md += '_' + d.oneLineSummary + '_\n';
+    if (d.background) md += '**Background:** ' + d.background + '\n';
+    if (d.implication) md += '**If we get this wrong:** ' + d.implication + '\n';
+    if (d.diagram) md += '```mermaid\n' + d.diagram + '\n```\n';
+
+    if (selections[d.id] === '__custom__') {
+      md += '**Selected: Custom**\n> ' + (customTexts[d.id] || '') + '\n';
+    } else {
+      md += '**Selected: ' + (sel.selectedLabel || '_(none)_') + '**\n';
+    }
+    if (sel.feedback) md += '- Notes: ' + sel.feedback + '\n';
+
+    // Include all options for reference
+    md += '\nOptions considered:\n';
+    d.options.forEach(opt => {
+      const marker = d.recommended === opt.id ? ' (recommended)' : '';
+      md += '- **' + opt.label + '**' + marker;
+      if (opt.effort) md += ' [' + opt.effort + ' effort]';
+      md += '\n';
+    });
+    md += '\n';
+  });
+
+  if (exp.overallFeedback) {
+    md += '---\n**Overall feedback:** ' + exp.overallFeedback + '\n';
+  }
+
+  clipboardCopy(md);
+  showToast('Copied as Markdown');
+}
+
+function copyAsJSON() {
+  const json = JSON.stringify(getExportData(), null, 2);
+  clipboardCopy(json);
+  showToast('Copied as JSON');
+}
+
+function downloadJSON() {
+  const json = JSON.stringify(getExportData(), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'decision-review-' + Date.now() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Downloaded');
+}
+
+// Robust clipboard copy — works on HTTP (non-HTTPS) and file://
+function clipboardCopy(text) {
+  // Try modern API first (requires HTTPS or localhost)
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    return;
+  }
+  fallbackCopy(text);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch (e) {
+    // Last resort: select the text for manual copy
+    prompt('Copy this text (Ctrl+C, then press Escape):', text);
+  }
+  document.body.removeChild(ta);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 1800);
+}
+
+init();
+</script>
+</body>
+</html>
